@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>🏆 El Torneo del Profesor Oak</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD700;--r:#CC0000;--dk:#0d1117;--cd:#161b22;--br:#30363d;--tx:#f0f6fc;--ok:#56d364;--bad:#f85149}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Caveat',cursive;background:var(--dk);color:var(--tx);min-height:100vh}
+.scr{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:20px 14px;animation:fi .3s ease}
+.scr.on{display:flex}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#lives{position:fixed;top:10px;right:10px;z-index:200;display:flex;gap:4px;background:rgba(0,0,0,.85);padding:8px 12px;border-radius:20px;border:2px solid var(--y)}
+.pb{width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,var(--r) 50%,#fff 50%);border:3px solid #444;position:relative;transition:opacity .3s}
+.pb::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #444}
+.pb.used{opacity:.15}
+.btn{padding:16px 24px;border-radius:14px;border:none;font-family:'Caveat',cursive;font-size:19px;font-weight:900;cursor:pointer;min-height:60px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:scale(.95)}
+.bp{background:var(--y);color:#1a1a00;box-shadow:0 5px 0 #B8860B}.bp:active{box-shadow:0 1px 0 #B8860B;transform:translateY(4px) scale(.98)}
+.brd{background:var(--r);color:#fff;box-shadow:0 5px 0 #800000}
+.bgn{background:#2ea043;color:#fff;box-shadow:0 5px 0 #1a6b2d}
+.bd{background:var(--cd);color:var(--tx);border:2px solid var(--br)}
+.c{background:var(--cd);border:2px solid var(--br);border-radius:18px;padding:20px;width:100%;max-width:680px}
+.rt{font-size:28px;line-height:2.1;font-weight:700}
+.ws{display:inline;padding:2px 3px;border-radius:6px;transition:background .1s,color .1s}
+.ws.hl{background:var(--y);color:#1a1a00}
+h1{font-family:'Press Start 2P',monospace;font-size:16px;color:var(--y);text-align:center;line-height:1.6}
+h2{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--y);text-align:center;line-height:1.8}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:680px}
+.pc{background:var(--cd);border:3px solid var(--br);border-radius:18px;padding:18px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s}
+.pc.ul{border-color:var(--y)}.pc.dn{border-color:var(--ok)}.pc.lk{opacity:.3;cursor:not-allowed}
+.pc.ul:active,.pc.dn:active{transform:scale(.97)}
+.pe{font-size:50px;margin-bottom:6px}.pn{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--y)}.ps{font-size:14px;margin-top:6px}
+.sb{background:linear-gradient(135deg,#ff0000,#cc0000);color:#fff;border:4px solid var(--y);border-radius:18px;padding:22px 26px;font-family:'Caveat',cursive;font-weight:900;font-size:18px;cursor:pointer;text-align:center;box-shadow:0 0 28px rgba(255,0,0,.4);animation:pulse 2s infinite;width:100%;max-width:500px;line-height:1.6}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.tb{width:100%;max-width:500px;height:16px;background:var(--br);border-radius:8px;overflow:hidden}
+.tbf{height:100%;background:linear-gradient(90deg,var(--ok),var(--y));border-radius:8px;transition:width 1s linear}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:680px}
+.ob{background:var(--cd);border:3px solid var(--br);border-radius:14px;padding:16px 12px;font-family:'Caveat',cursive;font-weight:800;font-size:18px;color:var(--tx);cursor:pointer;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;transition:all .2s}
+.ob:active{transform:scale(.96)}.ob.ok{border-color:var(--ok);background:#0d2b12}.ob.bad{border-color:var(--bad);background:#2b0d0d}
+.wc{background:var(--y);color:#1a1a00;font-weight:900;font-size:20px;padding:12px 15px;border-radius:10px;cursor:pointer;display:inline-block;transition:all .2s}
+.wc:active{transform:scale(.93)}.wc.placed{background:var(--ok);color:#fff}
+.sba{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:14px;background:rgba(255,255,255,.04);border-radius:14px;border:2px dashed var(--br);align-items:center;justify-content:center;width:100%;max-width:680px}
+.wp2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:680px}
+.wd{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.lb{width:42px;height:52px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
+.lb.fil{background:rgba(255,255,255,.06);border:2px solid var(--br)}.lb.blk{background:rgba(255,215,0,.15);border:3px solid var(--y)}
+.lb.blk.ans{background:rgba(86,211,100,.2);border-color:var(--ok)}
+.lo{width:56px;height:56px;background:var(--y);color:#1a1a00;font-weight:900;font-size:24px;border-radius:10px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.lo:active{transform:scale(.9)}.lo.used{opacity:.2;pointer-events:none}
+.los{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tfd{flex:1;padding:20px;font-family:'Caveat',cursive;font-weight:900;font-size:22px;border-radius:14px;border:none;cursor:pointer}
+.tfd.v{background:#2ea043;color:#fff}.tfd.f{background:var(--r);color:#fff}
+.fb{border-radius:14px;padding:16px;font-size:19px;font-weight:800;text-align:center;animation:fi .3s ease}
+.fb.ok{background:#0d2b12;border:2px solid var(--ok);color:var(--ok)}.fb.bad{background:#2b0d0d;border:2px solid var(--bad);color:var(--bad)}
+.gs{height:10px}.gm{height:20px}.gl{height:36px}
+.ti{width:100%;padding:16px;font-family:'Caveat',cursive;font-size:22px;font-weight:700;background:var(--cd);border:3px solid var(--br);border-radius:14px;color:var(--tx);text-align:center;outline:none;max-width:500px}
+.ti:focus{border-color:var(--y)}
+.ts{background:rgba(255,215,0,.04);border:2px solid var(--y);border-radius:18px;padding:20px;width:100%;max-width:680px}
+.si{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:14px;background:rgba(255,255,255,.04);border-radius:12px}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+.bnc{animation:bounce .8s infinite alternate}
+#dip{background:linear-gradient(135deg,#1a0d00,#0d1a00);border:4px solid var(--y);border-radius:22px;padding:36px 22px;text-align:center;max-width:680px;width:100%}
+@media print{body{background:#fffdf0!important;color:#000!important}.scr:not(#sc-diploma){display:none!important}#sc-diploma{display:flex!important;background:#fffdf0!important}#dip{background:#fffdf0!important;border-color:gold!important;color:#000!important}button,#lives{display:none!important}}
+@media(max-width:480px){h1{font-size:12px}h2{font-size:9px}.rt{font-size:20px}.btn{font-size:16px;padding:14px 16px}.ob{font-size:16px;padding:13px 10px;min-height:64px}}
+</style>
+</head>
+<body>
+<canvas id="stars" style="position:fixed;top:0;left:0;pointer-events:none;z-index:0;opacity:.5"></canvas>
+<div id="lives"></div>
+
+<div class="scr on" id="sc-intro" style="z-index:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:680px">
+<div class="gl"></div>
+<h1>🏆 EL TORNEO<br>DEL PROFESOR OAK</h1>
+<div class="gm"></div>
+<div style="font-size:80px;text-align:center">👴🔬</div>
+<div class="c" style="text-align:center">
+<p style="font-size:24px;font-weight:700;line-height:1.9">¡Bienvenido, Entrenador! El Profesor Oak ha organizado el torneo más importante del año. Tendrás que superar <strong style="color:var(--y)">5 pruebas</strong> con los Pokémon más famosos para ganar la <strong style="color:var(--y)">Medalla de Campeón</strong>. ¿Estás listo?</p>
+</div>
+<button class="btn bp" style="font-size:23px;padding:20px 46px" onclick="showMap()">⚡ ¡EMPEZAR!</button>
+<div class="gl"></div>
+<p style="font-size:11px;opacity:.35;text-align:center">Creado por Luis Gómez · Podcast IA y Educación</p>
+</div>
+</div>
+
+<div class="scr" id="sc-map" style="z-index:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+<div class="gm"></div>
+<h2>🗺️ MAPA DEL TORNEO</h2>
+<p style="font-size:15px;opacity:.7;text-align:center">Pulsa una fase para jugar</p>
+<div class="pg" id="map-grid"></div>
+<div class="pc" id="pc-4" style="max-width:680px;width:100%">
+<div class="pe">🌟</div><div class="pn">FASE 5: EEVEE</div><div class="ps" id="ps-4">🔒 Bloqueada</div>
+</div>
+<div class="gl"></div>
+</div>
+</div>
+
+<div class="scr" id="sc-phase" style="z-index:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%" id="ph"></div>
+</div>
+
+<div class="scr" id="sc-guest" style="z-index:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%" id="gs"></div>
+</div>
+
+<div class="scr" id="sc-diploma" style="z-index:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:680px">
+<div class="gm"></div>
+<h1>🏆 DIPLOMA DE CAMPEÓN</h1>
+<div id="dip">
+<div style="font-size:50px">🏆⚡🔥🌿💧🌟</div>
+<div class="gm"></div>
+<p style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--y);line-height:2">EL TORNEO DEL PROFESOR OAK</p>
+<div class="gm"></div>
+<p style="font-size:20px;font-weight:700">Este diploma certifica que</p>
+<div class="gs"></div>
+<input class="ti" id="dip-name" placeholder="✏️ Escribe tu nombre aquí" style="margin:0 auto;display:block" autocomplete="off">
+<div class="gm"></div>
+<p style="font-size:18px;font-weight:700;line-height:2">ha completado el Torneo del Profesor Oak.<br>Ha leído, ha completado palabras, ha ordenado frases<br>y ha respondido preguntas como un auténtico campeón.</p>
+<div class="gm"></div>
+<div style="display:flex;gap:16px;justify-content:center;font-size:36px">⚡🔥🌿💧🌟</div>
+<div class="gm"></div>
+<p style="font-size:11px;opacity:.45">Creado por Luis Gómez · Podcast IA y Educación</p>
+</div>
+<button class="btn bp" onclick="window.print()">🖨️ Imprimir diploma</button>
+<button class="btn bd" onclick="showMap()" style="margin-top:4px">🗺️ Volver al mapa</button>
+<div class="gl"></div>
+</div>
+</div>
+
+<script>
+// STARS
+(()=>{const c=document.getElementById('stars');c.width=window.innerWidth;c.height=window.innerHeight;const x=c.getContext('2d');for(let i=0;i<100;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.6+.1)+')';x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.5+.5,0,Math.PI*2);x.fill();}})();
+
+const PH=[
+{id:0,pk:'Pikachu',em:'⚡',cl:'#FFD700',tx:'Pikachu vive en el bosque. Le gusta mucho correr y saltar entre los árboles. Su ataque favorito es el rayo eléctrico. ¡Es el Pokémon más rápido de todo el torneo!',act:'mc',qs:[{q:'¿Dónde vive Pikachu?',opts:['🌊 En el mar','🌳 En el bosque','🏙️ En la ciudad','🏔️ En las montañas'],ok:1},{q:'¿Qué le gusta hacer?',opts:['🎨 Pintar cuadros','😴 Dormir todo el día','🏃 Correr y saltar','🍕 Comer pizza'],ok:2},{q:'¿Cuál es su ataque favorito?',opts:['💧 El agua','🌀 El viento','🔥 El fuego','⚡ El rayo'],ok:3}],tc:{type:'word_order',words:['en','Pikachu','el','bosque','vive'],ans:'Pikachu vive en el bosque',ins:'¡El entrenador tiene que ordenar estas palabras para formar una frase!'},timer:120},
+{id:1,pk:'Charmander',em:'🔥',cl:'#FF6B35',tx:'Charmander tiene una llama en la punta de su cola. La llama brilla cuando está contento y feliz. Si la llama se apaga, Charmander se pone muy triste. ¡Hay que cuidarlo con mucho cariño!',act:'fill',words:[{word:'CHARMANDER',blanks:[2,5],opts:['A','E','I','O']},{word:'LLAMA',blanks:[2,4],opts:['A','E','O','U']},{word:'COLA',blanks:[1],opts:['O','A','E','U']}],tc:{type:'write',ans:'CHARMANDER',ins:'¡El entrenador tiene que escribir correctamente la palabra CHARMANDER!'},timer:120},
+{id:2,pk:'Bulbasaur',em:'🌿',cl:'#4CAF50',tx:'Bulbasaur nació en el bosque con una semilla en su espalda. Cada mañana sale a buscar el sol. El sol hace crecer la semilla poco a poco. ¡Hoy, Bulbasaur tiene la planta más grande de todo el torneo!',act:'order',sents:['Bulbasaur nació con una semilla en su espalda.','Cada mañana sale a buscar el sol.','El sol hace crecer la semilla poco a poco.','¡Hoy tiene la planta más grande del torneo!'],correctOrd:[0,1,2,3],tc:{type:'read',sent:'Bulbasaur tiene una planta en su espalda que crece con el sol.',ins:'¡El entrenador tiene que leer esta frase en voz alta con expresión! Tú decides si lo ha hecho bien.'},timer:150},
+{id:3,pk:'Squirtle',em:'💧',cl:'#42A5F5',tx:'Squirtle usa el agua para defenderse de sus enemigos. Cuando tiene miedo, se mete dentro de su caparazón. Le encanta nadar en el lago durante horas y horas. ¡Nadie nada tan rápido como él en todo el torneo!',act:'writeans',wqs:[{q:'¿Qué usa Squirtle para defenderse?',a:'agua',h:'Escribe una palabra...'},{q:'¿Dónde se mete cuando tiene miedo?',a:'caparazon',h:'Escribe una palabra...'},{q:'¿Qué le encanta hacer a Squirtle?',a:'nadar',h:'Escribe una palabra...'}],tc:{type:'dictation',sent:'Squirtle nada muy rápido en el lago.',ins:'¡Tú le lees esta frase al entrenador en voz alta y él la escribe! El entrenador no puede mirar la pantalla.'},timer:150},
+{id:4,pk:'Eevee',em:'🌟',cl:'#C8A65E',tx:'Eevee es un Pokémon muy especial porque puede convertirse en muchos tipos diferentes. Con una piedra de fuego, se convierte en Flareon. Con agua, se convierte en Vaporeon. Con el rayo eléctrico, en Jolteon. ¡Eevee puede ser lo que tú quieras que sea!',act:'mixed',tf:[{s:'Eevee solo puede ser un tipo de Pokémon.',a:false},{s:'Con la piedra de fuego, Eevee se convierte en Flareon.',a:true},{s:'Eevee se convierte en Jolteon con el agua.',a:false}],fill:{before:'Con el rayo eléctrico, Eevee se convierte en ',after:'.',ans:'Jolteon',opts:['Flareon','Jolteon','Vaporeon','Pikachu']},tc:{type:'free',ins:'¡El entrenador tiene que escribir una frase sobre su Pokémon favorito y leérsela al alumno!',hint:'Ejemplo: "Mi Pokémon favorito es... porque..."'},timer:180}
+];
+
+const GUESTS=[
+{after:0,name:'Shrek',cl:'#4a7c35',av:'🧅',msg:'¡Ey tú! He venido desde el pantano para verte en el torneo. ¡Me han dicho que lo estás haciendo genial! Pero antes de irme... ¡tengo un reto para cada uno!',sc:{q:'¿De qué color es Shrek?',opts:['🔴 Rojo','🟢 Verde','🔵 Azul','🟡 Amarillo'],ok:1},tcr:'Di en voz alta el nombre de 3 Pokémon diferentes. ¡El alumno decide si eres un buen entrenador!'},
+{after:1,name:'Maestra Ana Delia',cl:'#8B5CF6',teacher:true,hair:'#2C1810',msg:'¡Qué bien lo estás haciendo! He venido porque estoy muy orgullosa de ti. ¡Eres un campeón! Pero antes tenemos una prueba para cada uno...',sc:{q:'¿Cuántas letras tiene CHARMANDER?',opts:['8 letras','9 letras','10 letras','11 letras'],ok:2},tcr:'Di el abecedario en voz alta desde la A hasta la M sin equivocarte. ¡El alumno te puntúa!'},
+{after:2,name:'Stitch',cl:'#1565C0',av:'👾',msg:'¡Ohana significa familia! ¡Y tú ya eres parte de la familia Pokémon! Antes de irme... ¡una prueba para cada uno!',sc:{q:'¿Cuántas letras tiene S-T-I-T-C-H?',opts:['4 letras','5 letras','6 letras','7 letras'],ok:2},tcr:'Escribe en la pantalla la palabra STITCH correctamente. ¡El alumno comprueba si lo has escrito bien!'},
+{after:3,name:'Maestra Maribel',cl:'#D97706',teacher:true,hair:'#1C0F0A',msg:'¡Solo te queda una fase! ¡Tú puedes! He venido para darte ánimos antes del gran final. ¡Eres increíble!',sc:{isFree:true,q:'Escribe el nombre de tu Pokémon favorito.'},tcr:'Escribe en la pantalla una frase que empiece con la letra S. ¡El alumno decide si es correcta!'}
+];
+
+const ST={ul:[true,false,false,false,false],dn:[false,false,false,false,false],lives:5,ph:-1,tInt:null,curGuest:null};
+let FillST={wIdx:0,answers:[]};
+let OrderST={placed:[],pool:[]};
+let WOrderST={placed:[],pool:[]};
+
+function $(id){return document.getElementById(id)}
+function ph(){return $('ph')}
+function norm(s){return s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+// LIVES
+function renderLives(){const el=$('lives');el.innerHTML='';for(let i=0;i<5;i++){const d=document.createElement('div');d.className='pb'+(i>=ST.lives?' used':'');el.appendChild(d);}}
+
+// TTS
+let spVoice=null;
+if(window.speechSynthesis){
+  const tryVoice=()=>{const v=speechSynthesis.getVoices();spVoice=v.find(x=>x.lang.startsWith('es'))||null;};
+  speechSynthesis.onvoiceschanged=tryVoice;tryVoice();
+}
+
+function speakHL(text,cid,onEnd){
+  if(!window.speechSynthesis){if(onEnd)onEnd();return;}
+  speechSynthesis.cancel();
+  const el=$(cid);if(!el)return;
+  const parts=text.split(/(\s+)/);let html='';let pos=0;const wps=[];let wi=0;
+  for(const p of parts){
+    if(/^\s+$/.test(p)){html+=p;pos+=p.length;}
+    else{html+='<span class="ws" id="w'+wi+'">'+p+'</span>';wps.push({id:'w'+wi,s:pos,e:pos+p.length});pos+=p.length;wi++;}
+  }
+  el.innerHTML=html;
+  const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=0.78;
+  if(spVoice)u.voice=spVoice;
+  u.onboundary=e=>{
+    if(e.name!=='word')return;
+    document.querySelectorAll('.ws').forEach(s=>s.classList.remove('hl'));
+    for(const wp of wps){if(e.charIndex>=wp.s&&e.charIndex<wp.e){const el2=$(wp.id);if(el2)el2.classList.add('hl');break;}}
+  };
+  u.onend=()=>{document.querySelectorAll('.ws').forEach(s=>s.classList.remove('hl'));if(onEnd)onEnd();};
+  speechSynthesis.speak(u);
+}
+
+// SCREENS
+function showScr(id){
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  if(ST.tInt){clearInterval(ST.tInt);ST.tInt=null;}
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const sc=$(id);if(sc){sc.classList.add('on');window.scrollTo(0,0);}
+}
+
+// MAP
+function showMap(){renderMap();showScr('sc-map');}
+function renderMap(){
+  const grid=$('map-grid');grid.innerHTML='';
+  for(let i=0;i<4;i++){
+    const p=PH[i];const ul=ST.ul[i];const dn=ST.dn[i];
+    const cls='pc'+(dn?' dn':ul?' ul':' lk');
+    const status=dn?'✅ Completada':ul?'▶️ ¡Jugar!':'🔒 Bloqueada';
+    const unlockBtn=(!ul&&!dn)?'<button onclick="unlockPhase('+i+',event)" style="margin-top:10px;background:rgba(255,215,0,.12);border:2px solid var(--y);border-radius:10px;color:var(--y);font-family:Caveat,cursive;font-weight:900;font-size:13px;padding:8px 12px;cursor:pointer;width:100%">🔑 PROFE: desbloquear</button>':'';
+    const card=document.createElement('div');
+    card.className=cls;
+    card.innerHTML='<div class="pe">'+p.em+'</div><div class="pn">FASE '+(i+1)+': '+p.pk.toUpperCase()+'</div><div class="ps">'+status+'</div>'+unlockBtn;
+    if(ul||dn)card.onclick=()=>tryPhase(i);
+    grid.appendChild(card);
+  }
+  const c4=$('pc-4');const ul4=ST.ul[4];const dn4=ST.dn[4];
+  c4.className='pc'+(dn4?' dn':ul4?' ul':' lk');
+  const unlock4Btn=(!ul4&&!dn4)?'<button onclick="unlockPhase(4,event)" style="margin-top:10px;background:rgba(255,215,0,.12);border:2px solid var(--y);border-radius:10px;color:var(--y);font-family:Caveat,cursive;font-weight:900;font-size:13px;padding:8px 12px;cursor:pointer;width:100%">🔑 PROFE: desbloquear</button>':'';
+  c4.innerHTML='<div class="pe">🌟</div><div class="pn">FASE 5: EEVEE</div><div class="ps">'+(dn4?'✅ Completada':ul4?'⭐ ¡La fase final!':'🔒 Bloqueada')+'</div>'+unlock4Btn;
+  c4.onclick=(ul4||dn4)?()=>tryPhase(4):null;
+}
+
+function unlockPhase(i,e){
+  e.stopPropagation();
+  ST.ul[i]=true;
+  toast('✅ Fase '+(i+1)+' desbloqueada por el profe');
+  renderMap();
+}
+
+function tryPhase(i){if(!ST.ul[i]&&!ST.dn[i])return;ST.ph=i;showScr('sc-phase');renderIntro(PH[i]);}
+
+// PHASE INTRO
+function renderIntro(p){
+  ph().innerHTML='<div class="gl"></div>'
+  +'<p style="font-size:10px;font-family:\'Press Start 2P\',monospace;color:'+p.cl+';text-align:center">FASE '+(p.id+1)+'</p>'
+  +'<h2 style="color:'+p.cl+'">¡'+p.pk+' te reta!</h2>'
+  +'<div style="font-size:96px;text-align:center" class="bnc">'+p.em+'</div>'
+  +'<div class="c" style="text-align:center;border-color:'+p.cl+'"><p style="font-size:22px;font-weight:700;line-height:1.7">¡Ha llegado el momento de enfrentarte a <strong style="color:'+p.cl+'">'+p.pk+'</strong>! Primero leeremos su historia. Después, ¡tú solo tendrás que resolver los retos!</p></div>'
+  +'<button class="btn bp" style="font-size:22px" onclick="renderRead('+p.id+')">📖 ¡Leer la historia!</button>'
+  +'<button class="btn bd" onclick="showMap()" style="font-size:17px">← Volver al mapa</button>'
+  +'<div class="gl"></div>';
+}
+
+// READING
+function renderRead(pid){
+  const p=PH[pid];
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">📖 Historia de '+p.pk+'</h2>'
+  +'<div class="c" style="border-color:'+p.cl+'"><div class="rt" id="rtxt">'+p.tx+'</div></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%">'
+  +'<button class="btn" style="background:#1565C0;color:#fff;font-size:18px" onclick="reqAudio()">🎧 Pedir escuchar</button>'
+  +'<button class="btn bp" onclick="startActivity('+pid+')">▶️ ¡Continuar!</button>'
+  +'</div>'
+  +'<div id="audio-area" style="display:none;flex-direction:column;align-items:center;gap:10px;margin-top:8px;width:100%">'
+  +'<p style="font-size:17px;font-weight:700;text-align:center;color:var(--y)">⚠️ Quedan <strong>'+ST.lives+'</strong> vida(s). El profe activa la lectura:</p>'
+  +'<button class="btn bgn" onclick="activateAudio('+pid+')">✅ Activar lectura (PROFE)</button>'
+  +'</div>'
+  +'<div class="gl"></div>';
+}
+
+function reqAudio(){
+  if(ST.lives<=0){toast('❌ ¡Ya no quedan vidas!');return;}
+  const a=$('audio-area');if(a)a.style.display='flex';
+}
+function activateAudio(pid){
+  if(ST.lives<=0)return;
+  ST.lives--;renderLives();
+  const a=$('audio-area');if(a)a.style.display='none';
+  speakHL(PH[pid].tx,'rtxt');
+}
+
+// TIMER BAR (inline, non-blocking)
+function startTimerBar(total,pid){
+  let rem=total;
+  const wrap=document.createElement('div');wrap.id='tmr-wrap';
+  wrap.style='width:100%;max-width:680px;margin-top:4px';
+  wrap.innerHTML='<p style="font-size:13px;opacity:.6;text-align:center;margin-bottom:4px">⏱️ Tiempo solo: <span id="tmr-d">'+fmt(rem)+'</span></p>'
+  +'<div class="tb"><div class="tbf" id="tmr-b" style="width:100%"></div></div>'
+  +'<div id="tmr-end" style="display:none;margin-top:8px;text-align:center">'
+  +'<button class="btn bp" style="font-size:17px" onclick="goTC('+pid+')">✅ ¡Tiempo! → Reto del entrenador</button></div>';
+  ph().appendChild(wrap);
+  if(ST.tInt)clearInterval(ST.tInt);
+  ST.tInt=setInterval(()=>{
+    rem--;
+    const d=$('tmr-d'),b=$('tmr-b'),e=$('tmr-end');
+    if(d)d.textContent=fmt(rem);
+    if(b){const pct=(rem/total)*100;b.style.width=pct+'%';if(pct<25)b.style.background='var(--bad)';else if(pct<50)b.style.background='var(--y)';}
+    window._timerRem=rem;if(rem<=0){clearInterval(ST.tInt);ST.tInt=null;window._timerRem=0;if(e)e.style.display='block';}
+  },1000);
+}
+
+// ACTIVITIES ROUTER
+function startActivity(pid){
+  const p=PH[pid];
+  if(p.act==='mc')renderMC(p,0);
+  else if(p.act==='fill'){FillST={wIdx:0,answers:p.words.map(w=>Array(w.blanks.length).fill(null))};renderFill(pid);}
+  else if(p.act==='order')renderOrder(p);
+  else if(p.act==='writeans')renderWriteA(p,0);
+  else if(p.act==='mixed')renderTF(p,0);
+}
+
+// MC
+function renderMC(p,qi){
+  const q=p.qs[qi];
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">⭐ Pregunta '+(qi+1)+' de '+p.qs.length+'</h2>'
+  +'<div class="c" style="text-align:center;border-color:'+p.cl+'"><p style="font-size:24px;font-weight:900">'+q.q+'</p></div>'
+  +'<div class="og">'+q.opts.map((o,i)=>'<button class="ob" id="op'+i+'" onclick="checkMC('+qi+','+i+','+q.ok+','+p.id+')">'+o+'</button>').join('')+'</div>'
+  +'<div id="mc-fb" style="width:100%;max-width:680px"></div>'
+  +'<div class="gl"></div>';
+  startTimerBar(p.timer,p.id);
+}
+function checkMC(qi,sel,ok,pid){
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=null);
+  const p=PH[pid],fb=$('mc-fb');
+  if(sel===ok){$('op'+sel).classList.add('ok');fb.innerHTML='<div class="fb ok">🎉 ¡Correcto! ¡Lo sabías!</div>';setTimeout(()=>qi+1<p.qs.length?renderMC(p,qi+1):goTC(pid),1200);}
+  else{$('op'+sel).classList.add('bad');$('op'+ok).classList.add('ok');fb.innerHTML='<div class="fb bad">Casi... La respuesta está en verde. ¡Sigue adelante!</div>';setTimeout(()=>qi+1<p.qs.length?renderMC(p,qi+1):goTC(pid),1800);}
+}
+
+// FILL LETTERS
+function renderFill(pid){
+  const p=PH[pid];const wi=FillST.wIdx;const wo=p.words[wi];const w=wo.word;const bl=wo.blanks;
+  let disp='';
+  for(let i=0;i<w.length;i++){
+    const bi=bl.indexOf(i);
+    if(bi!==-1){const ans=FillST.answers[wi][bi];disp+='<div class="lb blk'+(ans?' ans':'')+'">'+( ans||'_')+'</div>';}
+    else disp+='<div class="lb fil">'+w[i]+'</div>';
+  }
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">🔤 Completa la palabra '+(wi+1)+' de '+p.words.length+'</h2>'
+  +'<div class="wd">'+disp+'</div>'
+  +'<p style="font-size:18px;font-weight:700;text-align:center;opacity:.8">¿Qué letra falta?</p>'
+  +'<div class="los">'+wo.opts.map((l,i)=>'<button class="lo" id="lo'+i+'" onclick="selLetter(\''+l+'\','+pid+')">'+l+'</button>').join('')+'</div>'
+  +'<div id="fill-fb" style="width:100%;max-width:500px;text-align:center"></div>'
+  +'<div class="gl"></div>';
+  if(wi===0)startTimerBar(p.timer,pid);
+}
+function selLetter(l,pid){
+  const p=PH[pid];const wi=FillST.wIdx;const bl=p.words[wi].blanks;
+  const cur=FillST.answers[wi].findIndex(a=>a===null);
+  if(cur===-1)return;
+  FillST.answers[wi][cur]=l;
+  renderFill(pid);
+  if(FillST.answers[wi].every(a=>a!==null))setTimeout(()=>checkFill(pid),300);
+}
+function checkFill(pid){
+  const p=PH[pid];const wi=FillST.wIdx;const wo=p.words[wi];
+  let allOk=true;
+  for(let b=0;b<wo.blanks.length;b++){if(FillST.answers[wi][b]!==wo.word[wo.blanks[b]]){allOk=false;break;}}
+  if(allOk){
+    toast('🎉 ¡Perfecto!');
+    setTimeout(()=>{
+      if(wi+1<p.words.length){FillST.wIdx++;FillST.answers[wi+1]=Array(p.words[wi+1].blanks.length).fill(null);renderFill(pid);}
+      else goTC(pid);
+    },800);
+  }else{
+    toast('🔄 Inténtalo de nuevo');
+    FillST.answers[wi]=Array(wo.blanks.length).fill(null);
+    setTimeout(()=>renderFill(pid),700);
+  }
+}
+
+// SENTENCE ORDER
+function renderOrder(p){
+  const pool=p.sents.map((s,i)=>({t:s,orig:i}));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  OrderST={placed:[],pool};renderOrderUI(p);
+}
+function renderOrderUI(p){
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">📝 Ordena las frases</h2>'
+  +'<p style="font-size:20px;font-weight:700;text-align:center;max-width:600px;opacity:.9">Toca las frases en el orden correcto para contar la historia de '+p.pk+'.</p>'
+  +'<div id="ord-timer-slot"></div>'
+  +'<div class="c" style="border-color:'+p.cl+';min-height:90px;max-width:680px">'
+  +'<p style="font-size:15px;font-weight:700;opacity:.6;margin-bottom:10px">📖 MI HISTORIA (en orden):</p>'
+  +(OrderST.placed.length===0?'<p style="opacity:.4;text-align:center;font-size:20px">👇 Toca una frase de abajo para añadirla aquí</p>':'')
+  +OrderST.placed.map((s,i)=>'<div class="si"><span style="font-size:24px;font-weight:900;color:'+p.cl+';min-width:32px">'+(i+1)+'.</span><span style="font-size:20px;font-weight:700;flex:1;line-height:1.4">'+s.t+'</span><button onclick="removeSent('+i+','+p.id+')" style="background:none;border:none;color:var(--bad);font-size:26px;cursor:pointer;padding:4px 8px;min-width:44px">✕</button></div>').join('')
+  +'</div>'
+  +'<p style="font-size:16px;font-weight:700;opacity:.6;text-align:center;margin-top:4px">👇 FRASES DISPONIBLES — toca para añadir:</p>'
+  +'<div style="display:flex;flex-direction:column;gap:10px;max-width:680px;width:100%">'
+  +OrderST.pool.map((s,i)=>'<button onclick="addSent('+i+','+p.id+')" style="background:var(--cd);border:3px solid '+p.cl+';border-radius:14px;padding:18px 16px;cursor:pointer;font-family:Caveat,cursive;font-size:22px;font-weight:700;color:var(--tx);text-align:left;width:100%;line-height:1.4;display:block">'+s.t+'</button>').join('')
+  +'</div>'
+  +(OrderST.placed.length===p.sents.length?'<button class="btn bp" style="font-size:22px" onclick="checkOrder('+p.id+')">✅ Comprobar el orden</button>':'')
+  +'<div id="ord-fb" style="width:100%;max-width:680px"></div>'
+  +'<div class="gl"></div>';
+  window.scrollTo(0,0);
+  if(ST.tInt===null){startTimerBar(p.timer,p.id);}
+  else{
+    const slot=document.getElementById('ord-timer-slot');
+    const rem=window._timerRem||p.timer;
+    if(slot)slot.innerHTML='<p style="font-size:13px;opacity:.6;text-align:center;margin-bottom:4px">⏱️ Tiempo solo: <span id="tmr-d">'+fmt(rem)+'</span></p><div class="tb" style="max-width:500px;width:100%;margin:0 auto"><div class="tbf" id="tmr-b" style="width:'+(rem/p.timer*100)+'%"></div></div><div id="tmr-end" style="display:'+(rem<=0?'block':'none')+';margin-top:8px;text-align:center"><button class="btn bp" style="font-size:17px" onclick="goTC('+p.id+')">✅ ¡Tiempo! → Reto del entrenador</button></div>';
+  }
+}
+function addSent(i,pid){const s=OrderST.pool.splice(i,1)[0];OrderST.placed.push(s);renderOrderUI(PH[pid]);}
+function removeSent(i,pid){const s=OrderST.placed.splice(i,1)[0];OrderST.pool.unshift(s);renderOrderUI(PH[pid]);}
+function checkOrder(pid){
+  const p=PH[pid];let ok=true;
+  for(let i=0;i<OrderST.placed.length;i++){if(OrderST.placed[i].orig!==p.correctOrd[i]){ok=false;break;}}
+  if(ok){$('ord-fb').innerHTML='<div class="fb ok">🎉 ¡Perfecto! ¡La historia tiene sentido!</div>';setTimeout(()=>goTC(pid),1500);}
+  else{$('ord-fb').innerHTML='<div class="fb bad">🔄 El orden no es del todo correcto. ¡Inténtalo de nuevo!</div>';setTimeout(()=>renderOrder(p),2000);}
+}
+
+// WRITE ANSWERS
+function renderWriteA(p,qi){
+  const q=p.wqs[qi];
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">✍️ Pregunta '+(qi+1)+' de '+p.wqs.length+'</h2>'
+  +'<div class="c" style="text-align:center;border-color:'+p.cl+'"><p style="font-size:24px;font-weight:900">'+q.q+'</p></div>'
+  +'<input class="ti" id="wi" placeholder="'+q.h+'" autocomplete="off" autocorrect="off" spellcheck="false">'
+  +'<button class="btn bp" onclick="checkWriteA('+qi+','+p.id+')">✅ Comprobar</button>'
+  +'<div id="wa-fb" style="width:100%;max-width:500px;text-align:center"></div>'
+  +'<div class="gl"></div>';
+  setTimeout(()=>{const el=$('wi');if(el)el.focus();},400);
+  if(qi===0)startTimerBar(p.timer,p.id);
+}
+function checkWriteA(qi,pid){
+  const p=PH[pid];const q=p.wqs[qi];const inp=$('wi');if(!inp)return;
+  const user=norm(inp.value);const ans=norm(q.a);const fb=$('wa-fb');
+  if(!user){fb.innerHTML='<div class="fb bad">✏️ ¡Escribe algo primero!</div>';return;}
+  if(user.includes(ans)||ans.includes(user)&&user.length>=3){
+    fb.innerHTML='<div class="fb ok">🎉 ¡Muy bien! ¡Correcto!</div>';
+    setTimeout(()=>qi+1<p.wqs.length?renderWriteA(p,qi+1):goTC(pid),1200);
+  }else{
+    fb.innerHTML='<div class="fb bad">🔄 Revisa la historia e inténtalo de nuevo.</div>';
+    setTimeout(()=>{inp.value='';inp.focus();fb.innerHTML='';},1500);
+  }
+}
+
+// MIXED (TF + fill)
+function renderTF(p,idx){
+  const item=p.tf[idx];
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">🔍 ¿Verdadero o Falso? ('+(idx+1)+'/'+p.tf.length+')</h2>'
+  +'<div class="c" style="text-align:center;border-color:'+p.cl+'"><p style="font-size:23px;font-weight:900;line-height:1.7">"'+item.s+'"</p></div>'
+  +'<div style="display:flex;gap:14px;max-width:500px;width:100%">'
+  +'<button class="tfd v" onclick="checkTF('+idx+',true,'+item.a+','+p.id+')">✅ VERDADERO</button>'
+  +'<button class="tfd f" onclick="checkTF('+idx+',false,'+item.a+','+p.id+')">❌ FALSO</button>'
+  +'</div>'
+  +'<div id="tf-fb" style="width:100%;max-width:500px;text-align:center"></div>'
+  +'<div class="gl"></div>';
+  if(idx===0)startTimerBar(p.timer,p.id);
+}
+function checkTF(idx,sel,ok,pid){
+  document.querySelectorAll('.tfd').forEach(b=>b.onclick=null);
+  const p=PH[pid],fb=$('tf-fb');
+  if(sel===ok)fb.innerHTML='<div class="fb ok">🎉 ¡Correcto! ¡Lo sabías!</div>';
+  else fb.innerHTML='<div class="fb bad">La respuesta era: '+(ok?'✅ VERDADERO':'❌ FALSO')+'. ¡Sigue!</div>';
+  setTimeout(()=>idx+1<p.tf.length?renderTF(p,idx+1):renderFillSent(p),1500);
+}
+function renderFillSent(p){
+  const fs=p.fill;
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:'+p.cl+'">✍️ Completa la frase</h2>'
+  +'<div class="c" style="text-align:center;border-color:'+p.cl+'"><p style="font-size:22px;font-weight:900;line-height:1.8">"'+fs.before+'<span style="background:var(--y);color:#1a1a00;padding:2px 10px;border-radius:8px">?</span>'+fs.after+'"</p></div>'
+  +'<div class="og" style="max-width:600px">'+fs.opts.map((o,i)=>'<button class="ob" id="fso'+i+'" onclick="checkFS(\''+o+'\',\''+fs.ans+'\',this,'+p.id+')">'+o+'</button>').join('')+'</div>'
+  +'<div id="fs-fb" style="width:100%;max-width:600px;text-align:center"></div>'
+  +'<div class="gl"></div>';
+}
+function checkFS(sel,ok,btn,pid){
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=null);const fb=$('fs-fb');
+  if(sel===ok){btn.classList.add('ok');fb.innerHTML='<div class="fb ok">🎉 ¡Perfecto! ¡'+ok+'!</div>';setTimeout(()=>goTC(pid),1200);}
+  else{btn.classList.add('bad');fb.innerHTML='<div class="fb bad">La respuesta era '+ok+'. ¡Sigue adelante!</div>';setTimeout(()=>goTC(pid),2000);}
+}
+
+// TEACHER CHALLENGE
+function goTC(pid){if(ST.tInt){clearInterval(ST.tInt);ST.tInt=null;}showTC(PH[pid]);}
+function showTC(p){
+  const tc=p.tc;
+  ph().innerHTML='<div class="gl"></div>'
+  +'<h2 style="color:var(--y)">🎯 ¡RETO AL ENTRENADOR!</h2>'
+  +'<div style="font-size:86px;text-align:center">👨‍🏫</div>'
+  +'<div class="c" style="text-align:center;background:rgba(0,0,0,.3)">'
+  +'<p style="font-size:20px;font-weight:800;color:var(--y)">🔴 HAY UN MENSAJE SECRETO PARA TI</p>'
+  +'<p style="font-size:17px;opacity:.8;margin-top:8px">Solo tú puedes leer este botón.<br>¡El entrenador no puede mirar la pantalla!</p>'
+  +'</div>'
+  +'<button class="sb" id="secret-btn" onclick="revealTC('+p.id+')">🔐 SOLO PUEDE PULSAR EL ALUMNO<br><span style="font-size:15px;font-weight:700;opacity:.9">(El entrenador mira hacia otro lado)</span></button>'
+  +'<div id="tc-rev" style="display:none;flex-direction:column;align-items:center;gap:14px;width:100%"></div>'
+  +'<div class="gl"></div>';
+}
+function revealTC(pid){
+  const p=PH[pid];const tc=p.tc;
+  const btn=$('secret-btn');if(btn)btn.style.display='none';
+  const rev=$('tc-rev');rev.style.display='flex';
+  let actH='';
+  if(tc.type==='word_order'){
+    WOrderST={placed:[],pool:[...tc.words].sort(()=>Math.random()-.5)};
+    actH='<div class="sba" id="tc-builder"><span style="opacity:.4">Ordena las palabras aquí...</span></div><div class="wp2" id="tc-pool"></div>';
+  }else if(tc.type==='write'){
+    actH='<p style="font-size:18px;font-weight:700;opacity:.8;text-align:center">El entrenador escribe aquí:</p><input class="ti" id="tc-write" placeholder="Escribe aquí..." autocomplete="off" autocorrect="off" style="text-transform:uppercase">';
+  }else if(tc.type==='read'){
+    actH='<div class="c" style="border-color:var(--y);text-align:center;max-width:600px"><p style="font-size:23px;font-weight:700;font-style:italic;line-height:1.7">"'+tc.sent+'"</p></div><p style="font-size:20px;font-weight:800;color:var(--y);text-align:center">¡El entrenador lee esta frase en voz alta!</p>';
+  }else if(tc.type==='dictation'){
+    actH='<div class="c" style="border-color:var(--y);text-align:center;max-width:600px"><p style="font-size:23px;font-weight:900;color:var(--y)">"'+tc.sent+'"</p><p style="font-size:13px;opacity:.6;margin-top:8px">Léela en voz alta. El entrenador no puede verla.</p></div><input class="ti" id="tc-write" placeholder="El entrenador escribe al dictado..." autocomplete="off" autocorrect="off">';
+  }else if(tc.type==='free'){
+    actH='<p style="font-size:16px;opacity:.7;text-align:center">'+tc.hint+'</p><input class="ti" id="tc-write" placeholder="El entrenador escribe aquí..." autocomplete="off" autocorrect="off" style="max-width:600px">';
+  }
+  rev.innerHTML='<div class="ts"><p style="font-size:13px;font-weight:700;opacity:.6;margin-bottom:10px">INSTRUCCIÓN SECRETA:</p><p style="font-size:20px;font-weight:900;color:var(--y);text-align:center;margin-bottom:16px">'+tc.ins+'</p>'+actH+'</div>'
+  +'<p style="font-size:19px;font-weight:800;color:var(--y);text-align:center">¿Lo ha hecho bien el entrenador?</p>'
+  +'<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">'
+  +'<button class="btn bgn" onclick="judgeTC(true,'+pid+')">👍 ¡SÍ, LO HA HECHO BIEN!</button>'
+  +'<button class="btn brd" onclick="judgeTC(false,'+pid+')">👎 Tiene que repetirlo</button>'
+  +'</div>';
+  if(tc.type==='word_order')renderWO();
+}
+function renderWO(){
+  const pool=$('tc-pool'),builder=$('tc-builder');if(!pool||!builder)return;
+  pool.innerHTML=WOrderST.pool.map((w,i)=>'<span class="wc" onclick="placeW('+i+')">'+w+'</span>').join('');
+  builder.innerHTML=WOrderST.placed.length===0?'<span style="opacity:.4">Ordena las palabras aquí...</span>':WOrderST.placed.map((w,i)=>'<span class="wc placed" onclick="removeW('+i+')">'+w+'</span>').join('');
+}
+function placeW(i){const w=WOrderST.pool.splice(i,1)[0];WOrderST.placed.push(w);renderWO();}
+function removeW(i){const w=WOrderST.placed.splice(i,1)[0];WOrderST.pool.unshift(w);renderWO();}
+
+function judgeTC(ok,pid){
+  if(ok){
+    ph().innerHTML='<div class="gl"></div><div style="font-size:80px;text-align:center" class="bnc">🎉</div>'
+    +'<h2 style="color:var(--ok)">¡FASE '+(pid+1)+' COMPLETADA!</h2>'
+    +'<div class="c" style="text-align:center;border-color:var(--ok)"><p style="font-size:22px;font-weight:700;line-height:1.7">¡Equipo de campeones! ¡Lo habéis hecho genial! 🏆</p></div>'
+    +'<button class="btn bp" style="font-size:22px" onclick="completePhase('+pid+')">▶️ Continuar</button>'
+    +'<div class="gl"></div>';
+  }else{
+    ph().innerHTML='<div class="gl"></div><div style="font-size:80px;text-align:center">🔄</div>'
+    +'<h2>¡El entrenador lo intenta otra vez!</h2>'
+    +'<div class="c" style="text-align:center"><p style="font-size:22px;font-weight:700">¡Nadie dijo que fuera fácil! ¡Otra oportunidad!</p></div>'
+    +'<button class="btn bp" onclick="showTC(PH['+pid+'])">🔄 Volver a intentarlo</button>'
+    +'<div class="gl"></div>';
+  }
+}
+
+// COMPLETE
+function completePhase(pid){
+  ST.dn[pid]=true;
+  if(pid+1<5)ST.ul[pid+1]=true;
+  const g=GUESTS.find(x=>x.after===pid);
+  if(g)showGuest(g);
+  else if(pid===4)showScr('sc-diploma');
+  else showMap();
+}
+
+// GUESTS
+function teacherSVG(g){
+  return '<div style="text-align:center"><svg width="100" height="110" viewBox="0 0 100 110" style="display:block;margin:0 auto">'
+  +'<circle cx="50" cy="54" r="44" fill="#F5C5A3" stroke="'+g.cl+'" stroke-width="3"/>'
+  +'<ellipse cx="50" cy="22" rx="34" ry="16" fill="'+g.hair+'"/>'
+  +'<rect x="16" y="20" width="68" height="22" fill="'+g.hair+'"/>'
+  +'<ellipse cx="20" cy="50" rx="7" ry="20" fill="'+g.hair+'"/>'
+  +'<ellipse cx="80" cy="50" rx="7" ry="20" fill="'+g.hair+'"/>'
+  +'<circle cx="39" cy="57" r="5" fill="#3E2723"/><circle cx="61" cy="57" r="5" fill="#3E2723"/>'
+  +'<circle cx="41" cy="55" r="2" fill="white"/><circle cx="63" cy="55" r="2" fill="white"/>'
+  +'<path d="M 39 70 Q 50 80 61 70" stroke="#3E2723" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+  +'<rect x="22" y="94" width="56" height="14" rx="7" fill="'+g.cl+'" opacity=".8"/>'
+  +'</svg></div>';
+}
+function showGuest(g){
+  ST.curGuest=g;
+  const ava=g.teacher?teacherSVG(g):'<div style="font-size:90px;text-align:center" class="bnc">'+(g.av||'🎭')+'</div>';
+  const scH=g.sc.isFree
+    ?'<p style="font-size:21px;font-weight:900;text-align:center;margin-bottom:12px">'+g.sc.q+'</p>'
+     +'<input class="ti" id="gs-free" placeholder="Escribe aquí..." autocomplete="off" autocorrect="off">'
+     +'<button class="btn bp" style="margin-top:10px" onclick="gsFreeOK()">✅ ¡Listo!</button>'
+    :'<p style="font-size:21px;font-weight:900;text-align:center;margin-bottom:14px">'+g.sc.q+'</p>'
+     +'<div class="og" style="max-width:580px">'+g.sc.opts.map((o,i)=>'<button class="ob" onclick="checkGS('+i+','+g.sc.ok+',this)">'+o+'</button>').join('')+'</div>';
+  $('gs').innerHTML='<div class="gl"></div>'
+  +'<p style="font-size:10px;font-family:\'Press Start 2P\',monospace;color:'+g.cl+';text-align:center">✨ INVITADO ESPECIAL</p>'
+  +ava
+  +'<div class="c" style="border-color:'+g.cl+';text-align:center;max-width:600px">'
+  +'<p style="font-size:20px;font-weight:900;color:'+g.cl+';margin-bottom:8px">'+g.name+'</p>'
+  +'<p style="font-size:21px;font-weight:700;line-height:1.7">'+g.msg+'</p>'
+  +'</div>'
+  +'<div class="c" style="border-color:'+g.cl+';max-width:680px">'
+  +'<p style="font-size:13px;font-weight:700;opacity:.6;margin-bottom:10px">🎮 TU RETO:</p>'
+  +scH
+  +'<div id="gs-fb" style="margin-top:10px;text-align:center"></div>'
+  +'</div>'
+  +'<div class="c" style="background:rgba(0,0,0,.3);max-width:680px">'
+  +'<p style="font-size:13px;font-weight:700;opacity:.6;margin-bottom:10px">🎯 RETO AL ENTRENADOR:</p>'
+  +'<button class="sb" id="gs-secret" onclick="revealGTC()">🔐 SOLO PUEDE PULSAR EL ALUMNO</button>'
+  +'<div id="gtc-rev" style="display:none;margin-top:14px"></div>'
+  +'<div id="gtc-cont" style="display:none;margin-top:14px;text-align:center"></div>'
+  +'</div>'
+  +'<div class="gl"></div>';
+  showScr('sc-guest');
+}
+function checkGS(sel,ok,btn){
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=null);const fb=$('gs-fb');
+  if(sel===ok){btn.classList.add('ok');fb.innerHTML='<div class="fb ok">🎉 ¡Correcto! ¡Muy listo!</div>';}
+  else{btn.classList.add('bad');document.querySelectorAll('.ob')[ok]&&document.querySelectorAll('.ob')[ok].classList.add('ok');fb.innerHTML='<div class="fb bad">¡Casi! La respuesta está en verde.</div>';}
+}
+function gsFreeOK(){
+  const inp=$('gs-free');if(!inp||!inp.value.trim()){toast('✏️ ¡Escribe algo!');return;}
+  $('gs-fb').innerHTML='<div class="fb ok">🎉 ¡Genial! ¡Has completado tu reto!</div>';
+}
+function revealGTC(){
+  const btn=$('gs-secret');if(btn)btn.style.display='none';
+  const rev=$('gtc-rev');rev.style.display='block';
+  const g=ST.curGuest;
+  rev.innerHTML='<div class="ts">'
+  +'<p style="font-size:19px;font-weight:900;color:var(--y);text-align:center;margin-bottom:12px">¡Reto para el entrenador!</p>'
+  +'<div class="c" style="border-color:var(--y);text-align:center"><p style="font-size:21px;font-weight:700;line-height:1.7">'+g.tcr+'</p></div>'
+  +'<div class="gs"></div>'
+  +'<p style="font-size:17px;font-weight:800;color:var(--y);text-align:center">¿Lo ha hecho bien el entrenador?</p>'
+  +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">'
+  +'<button class="btn bgn" onclick="guestOK()">👍 ¡SÍ!</button>'
+  +'<button class="btn brd" onclick="revealGTC()">👎 Otra vez</button>'
+  +'</div></div>';
+}
+function guestOK(){
+  const cont=$('gtc-cont');cont.style.display='block';
+  cont.innerHTML='<div class="fb ok" style="margin-bottom:12px">🎉 ¡Equipo de campeones! ¡Adelante!</div>'
+  +'<button class="btn bp" onclick="showMap()">▶️ Continuar al siguiente reto</button>';
+}
+
+// TOAST
+function toast(msg){
+  const ex=$('toast-el');if(ex)ex.remove();
+  const t=document.createElement('div');t.id='toast-el';
+  t.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--cd);border:2px solid var(--y);color:var(--tx);padding:14px 24px;border-radius:14px;font-size:19px;font-weight:800;z-index:999;animation:fi .3s ease;max-width:88%;text-align:center';
+  t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000);
+}
+
+// INIT
+renderLives();
+</script>
+</body>
+</html>
